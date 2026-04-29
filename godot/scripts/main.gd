@@ -2,20 +2,22 @@ extends Control
 
 const EVENTS_PATH := "res://data/events.json"
 const KNOWLEDGE_PATH := "res://data/knowledge.json"
+const SAVE_PATH := "user://save_data.json"
 
-@onready var chapter_option: OptionButton = $Panel/Margin/VBox/ChapterRow/ChapterOption
-@onready var state_label: Label = $Panel/Margin/VBox/StateLabel
-@onready var round_label: Label = $Panel/Margin/VBox/RoundLabel
-@onready var event_title_label: Label = $Panel/Margin/VBox/EventTitleLabel
-@onready var event_desc_label: RichTextLabel = $Panel/Margin/VBox/EventDescLabel
-@onready var result_label: RichTextLabel = $Panel/Margin/VBox/ResultLabel
-@onready var start_button: Button = $Panel/Margin/VBox/ButtonRow/StartButton
-@onready var next_button: Button = $Panel/Margin/VBox/ButtonRow/NextButton
-@onready var restart_button: Button = $Panel/Margin/VBox/ButtonRow/RestartButton
+@onready var chapter_option: OptionButton = $Panel/Margin/Scroll/VBox/ChapterRow/ChapterOption
+@onready var state_label: Label = $Panel/Margin/Scroll/VBox/StateLabel
+@onready var round_label: Label = $Panel/Margin/Scroll/VBox/RoundLabel
+@onready var best_score_label: Label = $Panel/Margin/Scroll/VBox/BestScoreLabel
+@onready var event_title_label: Label = $Panel/Margin/Scroll/VBox/EventTitleLabel
+@onready var event_desc_label: RichTextLabel = $Panel/Margin/Scroll/VBox/EventDescLabel
+@onready var result_label: RichTextLabel = $Panel/Margin/Scroll/VBox/ResultLabel
+@onready var start_button: Button = $Panel/Margin/Scroll/VBox/ButtonRow/StartButton
+@onready var next_button: Button = $Panel/Margin/Scroll/VBox/ButtonRow/NextButton
+@onready var restart_button: Button = $Panel/Margin/Scroll/VBox/ButtonRow/RestartButton
 @onready var choice_buttons: Array[Button] = [
-	$Panel/Margin/VBox/ChoicesBox/ChoiceButton1,
-	$Panel/Margin/VBox/ChoicesBox/ChoiceButton2,
-	$Panel/Margin/VBox/ChoicesBox/ChoiceButton3
+	$Panel/Margin/Scroll/VBox/ChoicesBox/ChoiceButton1,
+	$Panel/Margin/Scroll/VBox/ChoicesBox/ChoiceButton2,
+	$Panel/Margin/Scroll/VBox/ChoicesBox/ChoiceButton3
 ]
 
 var rng := RandomNumberGenerator.new()
@@ -40,11 +42,18 @@ var stability := 50
 var cognition := 0
 var game_over := false
 var unlocked_knowledge: Dictionary = {}
+var save_data: Dictionary = {
+	"tutorial_seen": false,
+	"best_scores": {},
+	"unlocked_chapters": []
+}
 
 
 func _ready() -> void:
 	rng.randomize()
 	load_content()
+	load_save_data()
+	apply_visual_theme()
 	wire_signals()
 	show_lobby()
 
@@ -93,13 +102,21 @@ func _prepare_chapter_data() -> void:
 		return
 
 	chapter_option.clear()
-	for chapter_id in chapter_order:
-		var chapter: Dictionary = chapter_map.get(chapter_id, {})
-		chapter_option.add_item(str(chapter.get("title", chapter_id)))
-
+	_rebuild_chapter_options()
 	selected_chapter_id = str(chapter_order[0])
 	chapter_option.select(0)
+	_refresh_chapter_option_lock_state()
 	_apply_chapter(selected_chapter_id)
+
+
+func _rebuild_chapter_options() -> void:
+	chapter_option.clear()
+	for chapter_id in chapter_order:
+		var chapter: Dictionary = chapter_map.get(chapter_id, {})
+		var chapter_name := str(chapter.get("title", chapter_id))
+		if not _is_chapter_unlocked(chapter_id):
+			chapter_name += "（未解锁）"
+		chapter_option.add_item(chapter_name)
 
 
 func _apply_chapter(chapter_id: String) -> void:
@@ -135,18 +152,22 @@ func show_lobby() -> void:
 	current_round = 1
 	game_over = false
 	chapter_option.disabled = false
+	_refresh_chapter_option_lock_state()
 	var chapter_title := str(selected_chapter.get("title", "未知章节"))
 	var chapter_intro := str(selected_chapter.get("intro", ""))
 	state_label.text = "章节：%s | 准备穿越历史金融现场，做出你的第一步决策。" % chapter_title
 	round_label.text = "目标：在 %d 回合后安全生存并尽量增值。" % target_rounds
+	_update_best_score_label()
 	event_title_label.text = "欢迎来到时空金融指挥中心"
-	event_desc_label.text = "[b]章节背景[/b]\n%s\n\n[b]玩法说明[/b]\n每回合你将遇到一个市场事件，选择一个策略，系统会立即结算收益与风险。\n\n[b]提示[/b]\n活下来比短期暴赚更重要。" % chapter_intro
+	var guide_text := _build_lobby_guide_text(chapter_intro)
+	event_desc_label.text = guide_text
 	result_label.visible = false
 	start_button.visible = true
 	next_button.visible = false
 	restart_button.visible = false
 	_set_choices_interactable(false)
 	for button in choice_buttons:
+		button.visible = false
 		button.text = "请先开始游戏"
 
 
@@ -165,6 +186,9 @@ func start_game() -> void:
 	restart_button.visible = false
 	next_button.visible = false
 	chapter_option.disabled = true
+	if not bool(save_data.get("tutorial_seen", false)):
+		save_data["tutorial_seen"] = true
+		save_data_to_disk()
 	_show_current_event()
 
 
@@ -238,8 +262,8 @@ func apply_choice(choice: Dictionary) -> void:
 	var base_return := cash * return_rate
 	var cognition_multiplier := 1.0 + float(cognition) * 0.0025
 	var stability_bonus := (float(stability) - 50.0) * 0.002
-	var risk_penalty := max(0.0, float(risk - 60)) * 0.004
-	var practical_return := base_return * (cognition_multiplier + stability_bonus - risk_penalty)
+	var risk_penalty: float = maxf(0.0, float(risk - 60)) * 0.004
+	var practical_return: float = base_return * (cognition_multiplier + stability_bonus - risk_penalty)
 
 	cash += practical_return + delta_cash
 	risk = clamp(risk + delta_risk, 0, 100)
@@ -299,11 +323,17 @@ func _finish_game(is_win: bool, reason: String) -> void:
 	event_title_label.text = title
 	event_desc_label.text = reason
 	result_label.visible = true
-	result_label.text = _build_final_report(is_win, reason)
+	var score := _compute_score()
+	var record_result := _record_best_score(score)
+	var unlock_result := _unlock_next_chapter_if_needed(is_win)
+	if bool(unlock_result.get("unlocked", false)):
+		_rebuild_chapter_options()
+		_refresh_chapter_option_lock_state()
+	result_label.text = _build_final_report(is_win, reason, score, record_result, unlock_result)
+	_update_best_score_label()
 
 
-func _build_final_report(is_win: bool, reason: String) -> String:
-	var score := int(cash + float(stability) * 8.0 + float(cognition) * 5.0 - float(risk) * 7.0)
+func _build_final_report(is_win: bool, reason: String, score: int, record_result: Dictionary, unlock_result: Dictionary) -> String:
 	var lines: Array[String] = []
 	lines.append("[b]最终报告[/b]")
 	lines.append("章节：%s" % selected_chapter.get("title", "未知章节"))
@@ -314,6 +344,12 @@ func _build_final_report(is_win: bool, reason: String) -> String:
 	lines.append("稳定度：%d / 100" % stability)
 	lines.append("认知值：%d / 100" % cognition)
 	lines.append("综合评分：%d" % score)
+	if bool(record_result.get("is_new_record", false)):
+		lines.append("[color=green]新纪录！你刷新了该章节历史最高分。[/color]")
+	else:
+		lines.append("章节历史最高分：%d" % int(record_result.get("best_score", score)))
+	if bool(unlock_result.get("unlocked", false)):
+		lines.append("[color=green]新章节已解锁：%s[/color]" % str(unlock_result.get("chapter_title", "")))
 	lines.append("")
 	lines.append("[b]你解锁的知识卡[/b]")
 	if unlocked_knowledge.is_empty():
@@ -337,7 +373,207 @@ func _update_state_label() -> void:
 func _on_chapter_selected(index: int) -> void:
 	if index < 0 or index >= chapter_order.size():
 		return
-	selected_chapter_id = str(chapter_order[index])
+	var chapter_id := str(chapter_order[index])
+	if not _is_chapter_unlocked(chapter_id):
+		event_title_label.text = "章节尚未解锁"
+		event_desc_label.text = "先在已解锁章节中取得胜利，即可解锁新章节。"
+		chapter_option.select(chapter_order.find(selected_chapter_id))
+		return
+	selected_chapter_id = chapter_id
 	if not chapter_option.disabled:
 		_apply_chapter(selected_chapter_id)
 		show_lobby()
+
+
+func _build_lobby_guide_text(chapter_intro: String) -> String:
+	var base := "[b]章节背景[/b]\n%s\n\n[b]玩法说明[/b]\n每回合你将遇到一个市场事件，选择一个策略，系统会立即结算收益与风险。\n\n[b]提示[/b]\n活下来比短期暴赚更重要。" % chapter_intro
+	if not bool(save_data.get("tutorial_seen", false)):
+		base += "\n\n[color=yellow][b]新手三步[/b][/color]\n1) 先选看得懂的稳健选项。\n2) 风险值超过 70 时优先降风险。\n3) 认知值越高，后续决策收益会更稳。"
+	return base
+
+
+func _compute_score() -> int:
+	return int(cash + float(stability) * 8.0 + float(cognition) * 5.0 - float(risk) * 7.0)
+
+
+func _update_best_score_label() -> void:
+	var best_scores: Dictionary = save_data.get("best_scores", {})
+	var score := int(best_scores.get(selected_chapter_id, -1))
+	if score < 0:
+		best_score_label.text = "章节最佳成绩：尚未记录"
+	else:
+		best_score_label.text = "章节最佳成绩：%d" % score
+
+
+func _record_best_score(score: int) -> Dictionary:
+	var best_scores: Dictionary = save_data.get("best_scores", {})
+	var previous_best := int(best_scores.get(selected_chapter_id, -1))
+	var is_new_record := score > previous_best
+	if is_new_record:
+		best_scores[selected_chapter_id] = score
+		save_data["best_scores"] = best_scores
+		save_data_to_disk()
+		return {"is_new_record": true, "best_score": score}
+	return {"is_new_record": false, "best_score": previous_best}
+
+
+func load_save_data() -> void:
+	if FileAccess.file_exists(SAVE_PATH):
+		var file := FileAccess.open(SAVE_PATH, FileAccess.READ)
+		if file != null:
+			var parsed = JSON.parse_string(file.get_as_text())
+			if typeof(parsed) == TYPE_DICTIONARY:
+				save_data = parsed
+				if not save_data.has("best_scores"):
+					save_data["best_scores"] = {}
+				if not save_data.has("tutorial_seen"):
+					save_data["tutorial_seen"] = false
+				if not save_data.has("unlocked_chapters"):
+					save_data["unlocked_chapters"] = []
+	_ensure_initial_unlocks()
+	_rebuild_chapter_options()
+	_refresh_chapter_option_lock_state()
+	_select_first_unlocked_chapter()
+
+
+func save_data_to_disk() -> void:
+	var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	if file == null:
+		return
+	file.store_string(JSON.stringify(save_data))
+
+
+func apply_visual_theme() -> void:
+	# Main card
+	var panel_style := StyleBoxFlat.new()
+	panel_style.bg_color = Color("141a2a")
+	panel_style.corner_radius_top_left = 14
+	panel_style.corner_radius_top_right = 14
+	panel_style.corner_radius_bottom_left = 14
+	panel_style.corner_radius_bottom_right = 14
+	panel_style.border_width_left = 2
+	panel_style.border_width_top = 2
+	panel_style.border_width_right = 2
+	panel_style.border_width_bottom = 2
+	panel_style.border_color = Color("3a4c7a")
+	$Panel.add_theme_stylebox_override("panel", panel_style)
+
+	# Text colors
+	$Panel/Margin/Scroll/VBox/TitleLabel.add_theme_color_override("font_color", Color("f7fbff"))
+	$Panel/Margin/Scroll/VBox/SubtitleLabel.add_theme_color_override("font_color", Color("8ad0ff"))
+	state_label.add_theme_color_override("font_color", Color("d4dcf5"))
+	round_label.add_theme_color_override("font_color", Color("d4dcf5"))
+	best_score_label.add_theme_color_override("font_color", Color("ffd166"))
+	event_title_label.add_theme_color_override("font_color", Color("ffffff"))
+
+	# Rich text blocks
+	var info_style := StyleBoxFlat.new()
+	info_style.bg_color = Color("1b2238")
+	info_style.corner_radius_top_left = 8
+	info_style.corner_radius_top_right = 8
+	info_style.corner_radius_bottom_left = 8
+	info_style.corner_radius_bottom_right = 8
+	info_style.content_margin_left = 10
+	info_style.content_margin_top = 8
+	info_style.content_margin_right = 10
+	info_style.content_margin_bottom = 8
+	event_desc_label.add_theme_stylebox_override("normal", info_style)
+	result_label.add_theme_stylebox_override("normal", info_style)
+
+	# Buttons
+	var normal_btn := StyleBoxFlat.new()
+	normal_btn.bg_color = Color("3554d1")
+	normal_btn.corner_radius_top_left = 10
+	normal_btn.corner_radius_top_right = 10
+	normal_btn.corner_radius_bottom_left = 10
+	normal_btn.corner_radius_bottom_right = 10
+
+	var hover_btn := StyleBoxFlat.new()
+	hover_btn.bg_color = Color("4c6ef5")
+	hover_btn.corner_radius_top_left = 10
+	hover_btn.corner_radius_top_right = 10
+	hover_btn.corner_radius_bottom_left = 10
+	hover_btn.corner_radius_bottom_right = 10
+
+	var disabled_btn := StyleBoxFlat.new()
+	disabled_btn.bg_color = Color("3a4056")
+	disabled_btn.corner_radius_top_left = 10
+	disabled_btn.corner_radius_top_right = 10
+	disabled_btn.corner_radius_bottom_left = 10
+	disabled_btn.corner_radius_bottom_right = 10
+
+	var action_buttons: Array[Button] = choice_buttons.duplicate()
+	action_buttons.append(start_button)
+	action_buttons.append(next_button)
+	action_buttons.append(restart_button)
+
+	for btn in action_buttons:
+		btn.custom_minimum_size = Vector2(260, 44)
+		btn.add_theme_stylebox_override("normal", normal_btn)
+		btn.add_theme_stylebox_override("hover", hover_btn)
+		btn.add_theme_stylebox_override("pressed", hover_btn)
+		btn.add_theme_stylebox_override("disabled", disabled_btn)
+		btn.add_theme_color_override("font_color", Color("ffffff"))
+		btn.add_theme_font_size_override("font_size", 18)
+
+	# Option button
+	chapter_option.custom_minimum_size = Vector2(0, 42)
+	chapter_option.add_theme_stylebox_override("normal", info_style)
+	chapter_option.add_theme_stylebox_override("hover", info_style)
+	chapter_option.add_theme_stylebox_override("pressed", info_style)
+	chapter_option.add_theme_color_override("font_color", Color("f3f7ff"))
+
+
+func _ensure_initial_unlocks() -> void:
+	if chapter_order.is_empty():
+		return
+	var unlocked: Array = save_data.get("unlocked_chapters", [])
+	var first_chapter_id := str(chapter_order[0])
+	if unlocked.is_empty() or not unlocked.has(first_chapter_id):
+		unlocked.append(first_chapter_id)
+		save_data["unlocked_chapters"] = unlocked
+		save_data_to_disk()
+
+
+func _is_chapter_unlocked(chapter_id: String) -> bool:
+	var unlocked: Array = save_data.get("unlocked_chapters", [])
+	return unlocked.has(chapter_id)
+
+
+func _refresh_chapter_option_lock_state() -> void:
+	for i in chapter_order.size():
+		var chapter_id := str(chapter_order[i])
+		chapter_option.set_item_disabled(i, not _is_chapter_unlocked(chapter_id))
+
+
+func _unlock_next_chapter_if_needed(is_win: bool) -> Dictionary:
+	if not is_win:
+		return {"unlocked": false}
+	var current_index := chapter_order.find(selected_chapter_id)
+	if current_index < 0:
+		return {"unlocked": false}
+	var next_index := current_index + 1
+	if next_index >= chapter_order.size():
+		return {"unlocked": false}
+	var next_chapter_id := str(chapter_order[next_index])
+	if _is_chapter_unlocked(next_chapter_id):
+		return {"unlocked": false}
+	var unlocked: Array = save_data.get("unlocked_chapters", [])
+	unlocked.append(next_chapter_id)
+	save_data["unlocked_chapters"] = unlocked
+	save_data_to_disk()
+	var chapter_info: Dictionary = chapter_map.get(next_chapter_id, {})
+	return {
+		"unlocked": true,
+		"chapter_title": str(chapter_info.get("title", next_chapter_id))
+	}
+
+
+func _select_first_unlocked_chapter() -> void:
+	for i in chapter_order.size():
+		var chapter_id := str(chapter_order[i])
+		if _is_chapter_unlocked(chapter_id):
+			selected_chapter_id = chapter_id
+			chapter_option.select(i)
+			_apply_chapter(chapter_id)
+			return

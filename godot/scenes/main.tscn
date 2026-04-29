@@ -11,15 +11,24 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_x13y0")
 
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.0431373, 0.0588235, 0.105882, 1)
+
 [node name="Panel" type="PanelContainer" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 24.0
-offset_top = 24.0
-offset_right = -24.0
-offset_bottom = -24.0
+offset_left = 42.0
+offset_top = 32.0
+offset_right = -42.0
+offset_bottom = -32.0
 grow_horizontal = 2
 grow_vertical = 2
 
@@ -30,50 +39,61 @@ theme_override_constants/margin_top = 18
 theme_override_constants/margin_right = 18
 theme_override_constants/margin_bottom = 18
 
-[node name="VBox" type="VBoxContainer" parent="Panel/Margin"]
+[node name="Scroll" type="ScrollContainer" parent="Panel/Margin"]
+layout_mode = 2
+size_flags_vertical = 3
+follow_focus = true
+horizontal_scroll_mode = 0
+
+[node name="VBox" type="VBoxContainer" parent="Panel/Margin/Scroll"]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="TitleLabel" type="Label" parent="Panel/Margin/VBox"]
+[node name="TitleLabel" type="Label" parent="Panel/Margin/Scroll/VBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 32
 text = "时空金融指挥官"
 horizontal_alignment = 1
 
-[node name="SubtitleLabel" type="Label" parent="Panel/Margin/VBox"]
+[node name="SubtitleLabel" type="Label" parent="Panel/Margin/Scroll/VBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 18
 text = "剧情穿越 x Roguelike 财经策略游戏"
 horizontal_alignment = 1
 
-[node name="ChapterRow" type="HBoxContainer" parent="Panel/Margin/VBox"]
+[node name="ChapterRow" type="HBoxContainer" parent="Panel/Margin/Scroll/VBox"]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="ChapterLabel" type="Label" parent="Panel/Margin/VBox/ChapterRow"]
+[node name="ChapterLabel" type="Label" parent="Panel/Margin/Scroll/VBox/ChapterRow"]
 layout_mode = 2
 text = "时代章节："
 
-[node name="ChapterOption" type="OptionButton" parent="Panel/Margin/VBox/ChapterRow"]
+[node name="ChapterOption" type="OptionButton" parent="Panel/Margin/Scroll/VBox/ChapterRow"]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="StateLabel" type="Label" parent="Panel/Margin/VBox"]
+[node name="StateLabel" type="Label" parent="Panel/Margin/Scroll/VBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 16
 text = "状态加载中..."
 
-[node name="RoundLabel" type="Label" parent="Panel/Margin/VBox"]
+[node name="RoundLabel" type="Label" parent="Panel/Margin/Scroll/VBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 16
 text = "回合信息加载中..."
 
-[node name="EventTitleLabel" type="Label" parent="Panel/Margin/VBox"]
+[node name="BestScoreLabel" type="Label" parent="Panel/Margin/Scroll/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+text = "章节最佳成绩：--"
+
+[node name="EventTitleLabel" type="Label" parent="Panel/Margin/Scroll/VBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 24
 text = "事件标题"
 
-[node name="EventDescLabel" type="RichTextLabel" parent="Panel/Margin/VBox"]
+[node name="EventDescLabel" type="RichTextLabel" parent="Panel/Margin/Scroll/VBox"]
 custom_minimum_size = Vector2(0, 140)
 layout_mode = 2
 bbcode_enabled = true
@@ -81,45 +101,48 @@ fit_content = true
 scroll_active = false
 text = "事件内容"
 
-[node name="ChoicesBox" type="VBoxContainer" parent="Panel/Margin/VBox"]
+[node name="ChoicesBox" type="VBoxContainer" parent="Panel/Margin/Scroll/VBox"]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="ChoiceButton1" type="Button" parent="Panel/Margin/VBox/ChoicesBox"]
+[node name="ChoiceButton1" type="Button" parent="Panel/Margin/Scroll/VBox/ChoicesBox"]
 layout_mode = 2
+size_flags_horizontal = 3
 text = "选择 1"
 
-[node name="ChoiceButton2" type="Button" parent="Panel/Margin/VBox/ChoicesBox"]
+[node name="ChoiceButton2" type="Button" parent="Panel/Margin/Scroll/VBox/ChoicesBox"]
 layout_mode = 2
+size_flags_horizontal = 3
 text = "选择 2"
 
-[node name="ChoiceButton3" type="Button" parent="Panel/Margin/VBox/ChoicesBox"]
+[node name="ChoiceButton3" type="Button" parent="Panel/Margin/Scroll/VBox/ChoicesBox"]
 layout_mode = 2
+size_flags_horizontal = 3
 text = "选择 3"
 
-[node name="ResultLabel" type="RichTextLabel" parent="Panel/Margin/VBox"]
-custom_minimum_size = Vector2(0, 220)
-layout_mode = 2
-bbcode_enabled = true
-fit_content = true
-scroll_active = true
-visible = false
-
-[node name="ButtonRow" type="HBoxContainer" parent="Panel/Margin/VBox"]
+[node name="ButtonRow" type="HBoxContainer" parent="Panel/Margin/Scroll/VBox"]
 layout_mode = 2
 alignment = 1
 theme_override_constants/separation = 12
 
-[node name="StartButton" type="Button" parent="Panel/Margin/VBox/ButtonRow"]
+[node name="StartButton" type="Button" parent="Panel/Margin/Scroll/VBox/ButtonRow"]
 layout_mode = 2
 text = "开始新游戏"
 
-[node name="NextButton" type="Button" parent="Panel/Margin/VBox/ButtonRow"]
+[node name="NextButton" type="Button" parent="Panel/Margin/Scroll/VBox/ButtonRow"]
 layout_mode = 2
 text = "进入下一回合"
 visible = false
 
-[node name="RestartButton" type="Button" parent="Panel/Margin/VBox/ButtonRow"]
+[node name="RestartButton" type="Button" parent="Panel/Margin/Scroll/VBox/ButtonRow"]
 layout_mode = 2
 text = "再来一局"
+visible = false
+
+[node name="ResultLabel" type="RichTextLabel" parent="Panel/Margin/Scroll/VBox"]
+custom_minimum_size = Vector2(0, 120)
+layout_mode = 2
+bbcode_enabled = true
+fit_content = true
+scroll_active = true
 visible = false

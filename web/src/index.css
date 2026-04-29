@@ -1,0 +1,19 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family:
+    'Segoe UI',
+    -apple-system,
+    BlinkMacSystemFont,
+    Roboto,
+    sans-serif;
+  background: radial-gradient(circle at top, #182a56, #070c1d 58%);
+  color: #d7e6ff;
+}
+
+#root {
+  min-height: 100vh;
+}

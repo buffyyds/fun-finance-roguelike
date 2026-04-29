@@ -1,0 +1,180 @@
+.shell {
+  width: min(1240px, 100%);
+  margin: 0 auto;
+  padding: 20px;
+  display: grid;
+  gap: 16px;
+  box-sizing: border-box;
+}
+
+.topbar {
+  background: #101a36;
+  border: 1px solid #2f457a;
+  border-radius: 12px;
+  padding: 14px 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.topbar h1 {
+  margin: 0;
+  color: #f0f6ff;
+  font-size: 28px;
+}
+
+.topbar p {
+  margin-top: 6px;
+  color: #9cb7ea;
+}
+
+.dashboard {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(120px, 1fr));
+  gap: 10px;
+}
+
+.metric {
+  background: #141f42;
+  border: 1px solid #2f457a;
+  border-radius: 10px;
+  padding: 10px;
+  color: #d7e6ff;
+  text-align: center;
+}
+
+.arena {
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid #2f457a;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.event-panel,
+.cards-panel,
+.coach {
+  background: #101a36;
+  border: 1px solid #2f457a;
+  border-radius: 12px;
+  padding: 14px;
+}
+
+.event-panel h2,
+.cards-panel h2,
+.coach h2 {
+  margin: 0 0 10px;
+  color: #f0f6ff;
+}
+
+.event-card {
+  padding: 10px;
+  border: 1px solid #2f457a;
+  border-radius: 10px;
+  background: #18254d;
+  margin-bottom: 10px;
+}
+
+.event-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #f4f8ff;
+}
+
+.chain-tag {
+  background: #3554d1;
+  color: white;
+  border-radius: 999px;
+  font-size: 12px;
+  padding: 2px 8px;
+}
+
+.message {
+  color: #c2d6ff;
+  border-left: 3px solid #4f6df0;
+  padding-left: 8px;
+  margin: 8px 0 0;
+}
+
+.card-grid {
+  display: grid;
+  gap: 10px;
+}
+
+.card {
+  text-align: left;
+  background: #18254d;
+  border: 1px solid #2f457a;
+  border-radius: 10px;
+  color: #d8e6ff;
+  padding: 10px;
+  cursor: pointer;
+}
+
+.card.active {
+  border-color: #6d8bff;
+  box-shadow: 0 0 0 2px rgba(109, 139, 255, 0.35);
+}
+
+.primary,
+.ghost {
+  margin-top: 10px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid #3f5ed4;
+  color: #fff;
+  background: #3657d8;
+  cursor: pointer;
+}
+
+.ghost {
+  margin-top: 0;
+  background: #1f2f61;
+}
+
+.primary:disabled,
+.card:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.end-state {
+  margin-top: 10px;
+  background: #18254d;
+  border: 1px solid #2f457a;
+  border-radius: 10px;
+  padding: 10px;
+  color: #d7e6ff;
+}
+
+.coach-list {
+  display: grid;
+  gap: 10px;
+}
+
+.coach article {
+  border: 1px solid #2f457a;
+  border-radius: 10px;
+  background: #18254d;
+  padding: 10px;
+}
+
+.coach h3 {
+  margin: 0 0 6px;
+  color: #f4f8ff;
+}
+
+@media (max-width: 980px) {
+  .dashboard {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .board {
+    grid-template-columns: 1fr;
+  }
+}
