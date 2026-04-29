@@ -1,0 +1,113 @@
+[gd_scene load_steps=2 format=3 uid="uid://b3t4h6v3h6m8p"]
+
+[ext_resource type="Script" path="res://scripts/main.gd" id="1_x13y0"]
+
+[node name="Main" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_x13y0")
+
+[node name="Panel" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = 24.0
+offset_right = -24.0
+offset_bottom = -24.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Margin" type="MarginContainer" parent="Panel"]
+layout_mode = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 18
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 18
+
+[node name="VBox" type="VBoxContainer" parent="Panel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="TitleLabel" type="Label" parent="Panel/Margin/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+text = "时空金融指挥官"
+horizontal_alignment = 1
+
+[node name="SubtitleLabel" type="Label" parent="Panel/Margin/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "剧情穿越 x Roguelike 财经策略游戏"
+horizontal_alignment = 1
+
+[node name="StateLabel" type="Label" parent="Panel/Margin/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "状态加载中..."
+
+[node name="RoundLabel" type="Label" parent="Panel/Margin/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "回合信息加载中..."
+
+[node name="EventTitleLabel" type="Label" parent="Panel/Margin/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "事件标题"
+
+[node name="EventDescLabel" type="RichTextLabel" parent="Panel/Margin/VBox"]
+custom_minimum_size = Vector2(0, 140)
+layout_mode = 2
+bbcode_enabled = true
+fit_content = true
+scroll_active = false
+text = "事件内容"
+
+[node name="ChoicesBox" type="VBoxContainer" parent="Panel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="ChoiceButton1" type="Button" parent="Panel/Margin/VBox/ChoicesBox"]
+layout_mode = 2
+text = "选择 1"
+
+[node name="ChoiceButton2" type="Button" parent="Panel/Margin/VBox/ChoicesBox"]
+layout_mode = 2
+text = "选择 2"
+
+[node name="ChoiceButton3" type="Button" parent="Panel/Margin/VBox/ChoicesBox"]
+layout_mode = 2
+text = "选择 3"
+
+[node name="ResultLabel" type="RichTextLabel" parent="Panel/Margin/VBox"]
+custom_minimum_size = Vector2(0, 220)
+layout_mode = 2
+bbcode_enabled = true
+fit_content = true
+scroll_active = true
+visible = false
+
+[node name="ButtonRow" type="HBoxContainer" parent="Panel/Margin/VBox"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 12
+
+[node name="StartButton" type="Button" parent="Panel/Margin/VBox/ButtonRow"]
+layout_mode = 2
+text = "开始新游戏"
+
+[node name="NextButton" type="Button" parent="Panel/Margin/VBox/ButtonRow"]
+layout_mode = 2
+text = "进入下一回合"
+visible = false
+
+[node name="RestartButton" type="Button" parent="Panel/Margin/VBox/ButtonRow"]
+layout_mode = 2
+text = "再来一局"
+visible = false

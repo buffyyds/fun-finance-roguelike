@@ -1,0 +1,181 @@
+{
+  "target_rounds": 8,
+  "boss_event_id": "boss_2008",
+  "normal_events": [
+    {
+      "id": "inflation_heatup",
+      "title": "物价悄悄升温",
+      "description": "生活成本上涨，市场开始担心通胀抬头。",
+      "knowledge_id": "k_inflation",
+      "choices": [
+        {
+          "label": "加仓黄金，降低股票仓位",
+          "delta_cash": -40,
+          "delta_risk": -4,
+          "delta_stability": 6,
+          "delta_cognition": 2,
+          "return_rate": 0.08,
+          "reason": "通胀上行时，黄金通常更抗通胀。"
+        },
+        {
+          "label": "继续重仓成长股",
+          "delta_cash": 30,
+          "delta_risk": 8,
+          "delta_stability": -6,
+          "delta_cognition": 0,
+          "return_rate": -0.04,
+          "reason": "利率预期上行会压制高估值成长股。"
+        },
+        {
+          "label": "提高现金比例观望",
+          "delta_cash": 10,
+          "delta_risk": -2,
+          "delta_stability": 2,
+          "delta_cognition": 1,
+          "return_rate": 0.01,
+          "reason": "观望能减波动，但也可能错过部分收益。"
+        }
+      ]
+    },
+    {
+      "id": "rate_cut_signal",
+      "title": "央行释放宽松信号",
+      "description": "市场预期降息，风险资产情绪回暖。",
+      "knowledge_id": "k_rate",
+      "choices": [
+        {
+          "label": "适度增配股票",
+          "delta_cash": -20,
+          "delta_risk": 4,
+          "delta_stability": 1,
+          "delta_cognition": 2,
+          "return_rate": 0.1,
+          "reason": "宽松预期通常利好风险资产估值。"
+        },
+        {
+          "label": "只买债券求稳",
+          "delta_cash": -10,
+          "delta_risk": -3,
+          "delta_stability": 5,
+          "delta_cognition": 1,
+          "return_rate": 0.04,
+          "reason": "债券波动较小，适合稳健策略。"
+        },
+        {
+          "label": "满仓冲刺高波动品种",
+          "delta_cash": 50,
+          "delta_risk": 10,
+          "delta_stability": -8,
+          "delta_cognition": -1,
+          "return_rate": -0.06,
+          "reason": "情绪回暖不等于无风险，激进仓位容易回撤。"
+        }
+      ]
+    },
+    {
+      "id": "panic_selloff",
+      "title": "市场突然恐慌下跌",
+      "description": "社交媒体传出坏消息，投资者出现踩踏。",
+      "knowledge_id": "k_behavior",
+      "choices": [
+        {
+          "label": "分批买入优质资产",
+          "delta_cash": -30,
+          "delta_risk": 3,
+          "delta_stability": 2,
+          "delta_cognition": 2,
+          "return_rate": 0.12,
+          "reason": "恐慌时分批布局，有机会获得更好价格。"
+        },
+        {
+          "label": "跟风全部卖出",
+          "delta_cash": 15,
+          "delta_risk": -1,
+          "delta_stability": -3,
+          "delta_cognition": -2,
+          "return_rate": -0.03,
+          "reason": "盲目跟风容易卖在低点，错过修复。"
+        },
+        {
+          "label": "启动对冲，保住本金",
+          "delta_cash": -10,
+          "delta_risk": -6,
+          "delta_stability": 7,
+          "delta_cognition": 2,
+          "return_rate": 0.02,
+          "reason": "对冲降低波动，适合不确定性高的阶段。"
+        }
+      ]
+    },
+    {
+      "id": "supply_shock",
+      "title": "能源供给冲击",
+      "description": "能源价格上行，企业成本承压。",
+      "knowledge_id": "k_stagflation",
+      "choices": [
+        {
+          "label": "减仓高成本行业，持有现金",
+          "delta_cash": 20,
+          "delta_risk": -4,
+          "delta_stability": 4,
+          "delta_cognition": 1,
+          "return_rate": 0.03,
+          "reason": "成本冲击期先保防御，等待方向清晰。"
+        },
+        {
+          "label": "押注周期股反弹",
+          "delta_cash": 30,
+          "delta_risk": 7,
+          "delta_stability": -5,
+          "delta_cognition": 0,
+          "return_rate": -0.02,
+          "reason": "供给冲击阶段，周期股并非总是马上修复。"
+        },
+        {
+          "label": "配置黄金和短债",
+          "delta_cash": -15,
+          "delta_risk": -3,
+          "delta_stability": 5,
+          "delta_cognition": 2,
+          "return_rate": 0.07,
+          "reason": "黄金和短债在不确定环境更有缓冲作用。"
+        }
+      ]
+    }
+  ],
+  "boss_event": {
+    "id": "boss_2008",
+    "title": "Boss：2008 信用危机",
+    "description": "房地产泡沫破裂，金融机构连环暴雷，流动性急冻。",
+    "knowledge_id": "k_credit",
+    "choices": [
+      {
+        "label": "迅速降杠杆 + 增持国债",
+        "delta_cash": -30,
+        "delta_risk": -10,
+        "delta_stability": 10,
+        "delta_cognition": 3,
+        "return_rate": 0.06,
+        "reason": "信用收缩阶段先活下来，流动性和防守最重要。"
+      },
+      {
+        "label": "梭哈抄底金融股",
+        "delta_cash": 80,
+        "delta_risk": 14,
+        "delta_stability": -12,
+        "delta_cognition": -1,
+        "return_rate": -0.12,
+        "reason": "系统性风险未解除前，激进抄底风险极高。"
+      },
+      {
+        "label": "分散配置：债券 + 黄金 + 现金",
+        "delta_cash": -20,
+        "delta_risk": -6,
+        "delta_stability": 8,
+        "delta_cognition": 2,
+        "return_rate": 0.05,
+        "reason": "多资产分散可降低单点崩盘风险。"
+      }
+    ]
+  }
+}
