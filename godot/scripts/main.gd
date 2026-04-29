@@ -3,6 +3,7 @@ extends Control
 const EVENTS_PATH := "res://data/events.json"
 const KNOWLEDGE_PATH := "res://data/knowledge.json"
 
+@onready var chapter_option: OptionButton = $Panel/Margin/VBox/ChapterRow/ChapterOption
 @onready var state_label: Label = $Panel/Margin/VBox/StateLabel
 @onready var round_label: Label = $Panel/Margin/VBox/RoundLabel
 @onready var event_title_label: Label = $Panel/Margin/VBox/EventTitleLabel
@@ -20,6 +21,10 @@ const KNOWLEDGE_PATH := "res://data/knowledge.json"
 var rng := RandomNumberGenerator.new()
 
 var config: Dictionary = {}
+var chapter_order: Array = []
+var chapter_map: Dictionary = {}
+var selected_chapter_id := ""
+var selected_chapter: Dictionary = {}
 var normal_events: Array = []
 var boss_event: Dictionary = {}
 var knowledge_map: Dictionary = {}
@@ -48,6 +53,7 @@ func wire_signals() -> void:
 	start_button.pressed.connect(start_game)
 	next_button.pressed.connect(go_next_round)
 	restart_button.pressed.connect(start_game)
+	chapter_option.item_selected.connect(_on_chapter_selected)
 	for i in choice_buttons.size():
 		choice_buttons[i].pressed.connect(_on_choice_pressed.bind(i))
 
@@ -64,10 +70,47 @@ func load_content() -> void:
 		return
 
 	config = event_data
-	normal_events = config.get("normal_events", [])
-	boss_event = config.get("boss_event", {})
-	target_rounds = int(config.get("target_rounds", 8))
 	knowledge_map = knowledge_data
+	_prepare_chapter_data()
+
+
+func _prepare_chapter_data() -> void:
+	chapter_order.clear()
+	chapter_map.clear()
+
+	var chapters: Array = config.get("chapters", [])
+	for chapter in chapters:
+		if typeof(chapter) != TYPE_DICTIONARY:
+			continue
+		var chapter_id := str(chapter.get("id", ""))
+		if chapter_id.is_empty():
+			continue
+		chapter_order.append(chapter_id)
+		chapter_map[chapter_id] = chapter
+
+	if chapter_order.is_empty():
+		push_error("未找到章节数据，游戏无法启动。")
+		return
+
+	chapter_option.clear()
+	for chapter_id in chapter_order:
+		var chapter: Dictionary = chapter_map.get(chapter_id, {})
+		chapter_option.add_item(str(chapter.get("title", chapter_id)))
+
+	selected_chapter_id = str(chapter_order[0])
+	chapter_option.select(0)
+	_apply_chapter(selected_chapter_id)
+
+
+func _apply_chapter(chapter_id: String) -> void:
+	var chapter: Dictionary = chapter_map.get(chapter_id, {})
+	if chapter.is_empty():
+		return
+	selected_chapter = chapter
+	selected_chapter_id = chapter_id
+	normal_events = chapter.get("normal_events", [])
+	boss_event = chapter.get("boss_event", {})
+	target_rounds = int(chapter.get("target_rounds", 8))
 
 
 func _load_json_dictionary(path: String) -> Dictionary:
@@ -91,10 +134,13 @@ func _load_json_dictionary(path: String) -> Dictionary:
 func show_lobby() -> void:
 	current_round = 1
 	game_over = false
-	state_label.text = "准备穿越历史金融现场，做出你的第一步决策。"
+	chapter_option.disabled = false
+	var chapter_title := str(selected_chapter.get("title", "未知章节"))
+	var chapter_intro := str(selected_chapter.get("intro", ""))
+	state_label.text = "章节：%s | 准备穿越历史金融现场，做出你的第一步决策。" % chapter_title
 	round_label.text = "目标：在 %d 回合后安全生存并尽量增值。" % target_rounds
 	event_title_label.text = "欢迎来到时空金融指挥中心"
-	event_desc_label.text = "[b]玩法说明[/b]\n每回合你将遇到一个市场事件，选择一个策略，系统会立即结算收益与风险。\n\n[b]提示[/b]\n活下来比短期暴赚更重要。"
+	event_desc_label.text = "[b]章节背景[/b]\n%s\n\n[b]玩法说明[/b]\n每回合你将遇到一个市场事件，选择一个策略，系统会立即结算收益与风险。\n\n[b]提示[/b]\n活下来比短期暴赚更重要。" % chapter_intro
 	result_label.visible = false
 	start_button.visible = true
 	next_button.visible = false
@@ -105,6 +151,7 @@ func show_lobby() -> void:
 
 
 func start_game() -> void:
+	_apply_chapter(selected_chapter_id)
 	cash = 1000.0
 	risk = 20
 	stability = 50
@@ -117,6 +164,7 @@ func start_game() -> void:
 	start_button.visible = false
 	restart_button.visible = false
 	next_button.visible = false
+	chapter_option.disabled = true
 	_show_current_event()
 
 
@@ -136,7 +184,7 @@ func _show_current_event() -> void:
 
 	current_event = _pick_event_for_round(current_round)
 	_update_state_label()
-	round_label.text = "第 %d / %d 回合" % [current_round, target_rounds]
+	round_label.text = "%s | 第 %d / %d 回合" % [selected_chapter.get("title", "未知章节"), current_round, target_rounds]
 	event_title_label.text = current_event.get("title", "未知事件")
 	event_desc_label.text = current_event.get("description", "暂无描述。")
 
@@ -245,6 +293,7 @@ func _finish_game(is_win: bool, reason: String) -> void:
 	next_button.visible = false
 	restart_button.visible = true
 	start_button.visible = false
+	chapter_option.disabled = false
 
 	var title := "结算：挑战成功" if is_win else "结算：挑战失败"
 	event_title_label.text = title
@@ -257,6 +306,7 @@ func _build_final_report(is_win: bool, reason: String) -> String:
 	var score := int(cash + float(stability) * 8.0 + float(cognition) * 5.0 - float(risk) * 7.0)
 	var lines: Array[String] = []
 	lines.append("[b]最终报告[/b]")
+	lines.append("章节：%s" % selected_chapter.get("title", "未知章节"))
 	lines.append("结果：%s" % ("胜利" if is_win else "失败"))
 	lines.append("原因：%s" % reason)
 	lines.append("资金：%.1f" % cash)
@@ -281,4 +331,13 @@ func _set_choices_interactable(enabled: bool) -> void:
 
 
 func _update_state_label() -> void:
-	state_label.text = "资金：%.1f | 风险：%d | 稳定：%d | 认知：%d" % [cash, risk, stability, cognition]
+	state_label.text = "章节：%s | 资金：%.1f | 风险：%d | 稳定：%d | 认知：%d" % [selected_chapter.get("title", "未知章节"), cash, risk, stability, cognition]
+
+
+func _on_chapter_selected(index: int) -> void:
+	if index < 0 or index >= chapter_order.size():
+		return
+	selected_chapter_id = str(chapter_order[index])
+	if not chapter_option.disabled:
+		_apply_chapter(selected_chapter_id)
+		show_lobby()

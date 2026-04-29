@@ -46,6 +46,18 @@ theme_override_font_sizes/font_size = 18
 text = "剧情穿越 x Roguelike 财经策略游戏"
 horizontal_alignment = 1
 
+[node name="ChapterRow" type="HBoxContainer" parent="Panel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="ChapterLabel" type="Label" parent="Panel/Margin/VBox/ChapterRow"]
+layout_mode = 2
+text = "时代章节："
+
+[node name="ChapterOption" type="OptionButton" parent="Panel/Margin/VBox/ChapterRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+
 [node name="StateLabel" type="Label" parent="Panel/Margin/VBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 16
